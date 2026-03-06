@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chord Visualizer & Preview</title>
+    <link rel="icon"
+        href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎹</text></svg>">
+    <!-- Google Fonts: Outfit -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="style.css">
+    <!-- Unpkg CDNs for Tonal and Tone.js -->
+    <script src="https://cdn.jsdelivr.net/npm/@tonaljs/tonal/browser/tonal.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+</head>
+
+<body>
+    <div class="app-container">
+        <header>
+            <h1>Chord Visualizer</h1>
+            <p>Enter a chord name (e.g., Cmaj9, F#m7b5) to see and hear it.</p>
+        </header>
+
+        <div class="controls">
+            <input type="text" id="chord-input" placeholder="e.g., Cmaj7" autocomplete="off" />
+            <button id="preview-btn">Preview</button>
+        </div>
+
+        <div class="chord-info" id="chord-info"></div>
+
+        <div class="error-msg" id="error-msg"></div>
+
+        <div class="piano-container">
+            <!-- Piano will be generated via JS -->
+            <div id="piano" class="piano"></div>
+        </div>
+
+        <div class="adsr-controls">
+            <h3>Synth Controls</h3>
+            <div class="synth-params">
+                <div class="slider-group">
+                    <label for="waveform-select">Waveform</label>
+                    <select id="waveform-select" title="Oscillator Waveform" class="control-select">
+                        <option value="sine" selected>Sine</option>
+                        <option value="triangle">Triangle</option>
+                        <option value="square">Square</option>
+                        <option value="sawtooth">Sawtooth</option>
+                    </select>
+                </div>
+                <div class="slider-group">
+                    <label for="filter-cutoff">Filter</label>
+                    <input type="range" id="filter-cutoff" min="100" max="5000" step="10" value="800">
+                    <span id="val-filter" class="slider-val">800 Hz</span>
+                </div>
+            </div>
+            <div class="adsr-sliders">
+                <div class="slider-group">
+                    <label for="adsr-attack">Attack</label>
+                    <input type="range" id="adsr-attack" min="0.01" max="2" step="0.01" value="0.1">
+                    <span id="val-attack" class="slider-val">0.1s</span>
+                </div>
+                <div class="slider-group">
+                    <label for="adsr-decay">Decay</label>
+                    <input type="range" id="adsr-decay" min="0.01" max="2" step="0.01" value="0.3">
+                    <span id="val-decay" class="slider-val">0.3s</span>
+                </div>
+                <div class="slider-group">
+                    <label for="adsr-sustain">Sustain</label>
+                    <input type="range" id="adsr-sustain" min="0" max="1" step="0.01" value="0.3">
+                    <span id="val-sustain" class="slider-val">0.30</span>
+                </div>
+                <div class="slider-group">
+                    <label for="adsr-release">Release</label>
+                    <input type="range" id="adsr-release" min="0.1" max="5" step="0.1" value="2.0">
+                    <span id="val-release" class="slider-val">2.0s</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+
+</html>
