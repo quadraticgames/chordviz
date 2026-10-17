@@ -7,14 +7,14 @@
     <title>Chord Visualizer & Preview</title>
     <link rel="icon"
         href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎹</text></svg>">
-    <!-- Google Fonts: Outfit -->
+    <!-- Google Fonts: Space Mono & Syne for Brutalist typography -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Syne:wght@700;800;900&display=swap" rel="stylesheet">
 
     <link rel="stylesheet" href="style.css">
     <!-- Unpkg CDNs for Tonal and Tone.js -->
-    <script src="https://cdn.jsdelivr.net/npm/@tonaljs/tonal/browser/tonal.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/tonal/browser/tonal.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
 </head>
 
@@ -22,12 +22,114 @@
     <div class="app-container">
         <header>
             <h1>Chord Visualizer</h1>
-            <p>Enter a chord name (e.g., Cmaj9, F#m7b5) to see and hear it.</p>
+            <p>Choose a root note and chord type to visualize and hear it on the piano.</p>
         </header>
 
-        <div class="controls">
-            <input type="text" id="chord-input" placeholder="e.g., Cmaj7" autocomplete="off" />
-            <button id="preview-btn">Preview</button>
+        <div class="top-bar">
+            <div class="instrument-selector-group">
+                <label for="instrument-select">Sound:</label>
+                <select id="instrument-select" class="control-select">
+                    <option value="piano" selected>🎹 Acoustic Grand Piano</option>
+                    <option value="synth">🎛️ Synthesizer</option>
+                </select>
+                <span id="sampler-status" class="sampler-status">Loading piano...</span>
+            </div>
+
+            <div class="top-bar-right">
+                <div class="midi-status-pill" id="midi-pill" title="Click to request or refresh MIDI access">
+                    <span class="status-dot" id="midi-dot"></span>
+                    <span id="midi-status-text">MIDI: Initializing...</span>
+                </div>
+                <button id="fullscreen-btn" class="fullscreen-btn" title="Toggle Fullscreen">⛶ Fullscreen</button>
+            </div>
+        </div>
+
+        <div class="controls chord-builder">
+            <div class="select-wrapper">
+                <label for="chord-root">Root</label>
+                <select id="chord-root" class="control-select chord-select" title="Root Note" autocomplete="off">
+                    <option value="C" selected>C</option>
+                    <option value="C#">C# / D♭</option>
+                    <option value="D">D</option>
+                    <option value="D#">D# / E♭</option>
+                    <option value="E">E</option>
+                    <option value="F">F</option>
+                    <option value="F#">F# / G♭</option>
+                    <option value="G">G</option>
+                    <option value="G#">G# / A♭</option>
+                    <option value="A">A</option>
+                    <option value="A#">A# / B♭</option>
+                    <option value="B">B</option>
+                </select>
+            </div>
+
+            <div class="select-wrapper type-wrapper">
+                <label for="chord-type">Chord Type</label>
+                <select id="chord-type" class="control-select chord-select" title="Chord Type" autocomplete="off">
+                    <optgroup label="Major">
+                        <option value="" selected>Major (triad)</option>
+                        <option value="maj7">Major 7th (maj7)</option>
+                        <option value="maj9">Major 9th (maj9)</option>
+                        <option value="6">Major 6th (6)</option>
+                        <option value="6/9">6/9 (69)</option>
+                        <option value="maj7#11">Major 7#11</option>
+                    </optgroup>
+                    <optgroup label="Minor">
+                        <option value="m">Minor (m)</option>
+                        <option value="m7">Minor 7th (m7)</option>
+                        <option value="m9">Minor 9th (m9)</option>
+                        <option value="m11">Minor 11th (m11)</option>
+                        <option value="m6">Minor 6th (m6)</option>
+                        <option value="mMaj7">Minor/Major 7th (mMaj7)</option>
+                    </optgroup>
+                    <optgroup label="Dominant">
+                        <option value="7">Dominant 7th (7)</option>
+                        <option value="9">Dominant 9th (9)</option>
+                        <option value="13">Dominant 13th (13)</option>
+                        <option value="7sus4">7sus4</option>
+                        <option value="7b9">7♭9</option>
+                        <option value="7#9">7#9 ("Hendrix")</option>
+                        <option value="7#11">7#11</option>
+                        <option value="7alt">Altered 7th (7alt)</option>
+                    </optgroup>
+                    <optgroup label="Diminished & Half-Dim">
+                        <option value="dim">Diminished (dim)</option>
+                        <option value="dim7">Diminished 7th (dim7)</option>
+                        <option value="m7b5">Half-Diminished (m7♭5)</option>
+                    </optgroup>
+                    <optgroup label="Suspended & Augmented">
+                        <option value="sus2">Suspended 2nd (sus2)</option>
+                        <option value="sus4">Suspended 4th (sus4)</option>
+                        <option value="aug">Augmented (aug / +)</option>
+                        <option value="maj7#5">Maj7#5</option>
+                        <option value="7#5">7#5 (aug7)</option>
+                    </optgroup>
+                    <optgroup label="Other">
+                        <option value="5">Power Chord (5)</option>
+                    </optgroup>
+                </select>
+            </div>
+
+            <div class="select-wrapper">
+                <label for="chord-bass">Bass Note</label>
+                <select id="chord-bass" class="control-select chord-select" title="Bass Note (Slash Chord)" autocomplete="off">
+                    <option value="" selected>None (Root)</option>
+                    <option value="C">/ C</option>
+                    <option value="C#">/ C#</option>
+                    <option value="D">/ D</option>
+                    <option value="D#">/ D#</option>
+                    <option value="E">/ E</option>
+                    <option value="F">/ F</option>
+                    <option value="F#">/ F#</option>
+                    <option value="G">/ G</option>
+                    <option value="G#">/ G#</option>
+                    <option value="A">/ A</option>
+                    <option value="A#">/ A#</option>
+                    <option value="B">/ B</option>
+                </select>
+            </div>
+
+            <button id="preview-btn" title="Play Chord">▶ Play Chord</button>
         </div>
 
         <div class="chord-info" id="chord-info"></div>
